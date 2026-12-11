@@ -4,9 +4,8 @@ decoupage temporel AVANT telechargement, puis concatenation historical + ssp370.
 pip install siphon requests xarray netCDF4 dask
 
 Exemples :
-  python thredds_download.py --var tas                 # periodes par defaut
-  python thredds_download.py --var tas pr --dry-run
-  python thredds_download.py --var tas --exp historical:1995-1999 ssp370:2015-2019
+  python thredds_download.py --var tas hursmin tasmin rsds --dry-run   # lister
+  python thredds_download.py --var tas hursmin tasmin rsds             # telecharger
 
 Periodes par defaut : historical 1995-1999 + ssp370 2015-2019 (10 ans).
 
@@ -35,7 +34,7 @@ from siphon.catalog import TDSCatalog
 from siphon.http_util import session_manager
 
 BASE = "https://energylab.univ-reunion.fr/thredds/catalog"
-# SWIO12 : ALADIN63 a 12 km (cible, RCM) ; ESM21 : CNRM-ESM2-1 a ~150 km (entree GCM)
+# SWIO12 : ALADIN63 (historical) / ALADIN64 (ssp370) a 12 km (RCM, cible) ; ESM21 : CNRM-ESM2-1 a ~150 km (entree GCM)
 DEFAULT_CATALOGS = [f"{BASE}/data/{src}/{exp}/catalog.xml"
                     for src in ("SWIO12", "ESM21") for exp in ("historical", "ssp370")]
 DEFAULT_EXP = ["historical:1995-1999", "ssp370:2015-2019"]
@@ -206,7 +205,7 @@ def credentials():
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--var", nargs="+", required=True, help="ex. tas pr rsds")
+    ap.add_argument("--var", nargs="+", required=True, help="ex. tas hursmin tasmin rsds")
     ap.add_argument("--exp", nargs="+", type=parse_exp, default=list(map(parse_exp, DEFAULT_EXP)),
                     help="experience:debut-fin (defaut : historical:1995-1999 ssp370:2015-2019)")
     ap.add_argument("--catalog", nargs="+", default=DEFAULT_CATALOGS)
